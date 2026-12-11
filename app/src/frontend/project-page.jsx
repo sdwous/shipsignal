@@ -4,6 +4,7 @@ import ForgeReconciler, {
   Stack,
   Inline,
   Text,
+  Strong,
   Heading,
   Select,
   Button,
@@ -125,7 +126,7 @@ function App() {
               <Heading size="medium">Critical path</Heading>
               {report.criticalBlockers.map((b) => (
                 <Text key={b.key}>
-                  <strong>{b.key}</strong> — {b.summary} (owner: {b.owner || 'Unassigned'}) holds up {b.holdsUp}{' '}
+                  <Strong>{b.key}</Strong> — {b.summary} (owner: {b.owner || 'Unassigned'}) holds up {b.holdsUp}{' '}
                   open items. Clear this first.
                 </Text>
               ))}

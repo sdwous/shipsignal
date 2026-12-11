@@ -4,6 +4,7 @@ import ForgeReconciler, {
   Stack,
   Inline,
   Text,
+  Strong,
   Select,
   Button,
   SectionMessage,
@@ -75,7 +76,7 @@ function App() {
           />
           {report.risks?.slice(0, 3).map((r) => (
             <Text key={r.key}>
-              Top risk: <strong>{r.key}</strong> — {r.summary} (risk {r.risk}, owner: {r.owner || 'Unassigned'})
+              Top risk: <Strong>{r.key}</Strong> — {r.summary} (risk {r.risk}, owner: {r.owner || 'Unassigned'})
             </Text>
           ))}
           <Notes notes={data.notes} />

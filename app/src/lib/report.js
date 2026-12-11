@@ -124,7 +124,9 @@ async function buildIssueReport({ issueKey }, context = {}) {
   // Graph context: who is active around this item, and which goals it feeds.
   if (context.cloudId && raw.id) {
     const ari = workItemAri(context.cloudId, raw.id);
-    const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
+    // TWG `since` is an ISO-8601 duration lookback, not a timestamp
+    // (a timestamp fails with "Invalid duration string format").
+    const since = 'P90D';
     const [comments, goals] = await Promise.all([
       twgConnection('issueComments', Q.workItemComments, { id: ari, since }, 'jiraWorkItemComments', 4),
       twgConnection('issueGoals', Q.workItemGoals, { id: ari }, 'jiraWorkItemGoals', 2),

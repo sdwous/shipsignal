@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Stack, Inline, Text, Heading, Lozenge, ProgressBar } from '@forge/react';
+import { Box, Stack, Inline, Text, Strong, Heading, Lozenge, ProgressBar } from '@forge/react';
 
 // One score language across every surface: same grade words, same colors.
 export function gradeAppearance(grade) {
@@ -82,7 +82,7 @@ export function RiskList({ risks, showContext = true }) {
               {`RISK ${r.risk}`}
             </Lozenge>
             <Text>
-              <strong>{r.key}</strong> — {r.summary}
+              <Strong>{r.key}</Strong> — {r.summary}
             </Text>
           </Inline>
           <Text>
