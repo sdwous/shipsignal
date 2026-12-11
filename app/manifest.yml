@@ -45,11 +45,7 @@ modules:
       function: releaseReadinessAction
       actionVerb: GET
       description: |
-        Computes the ShipSignal release confidence score (0-100), grade, factor
-        breakdown, counts and top risks for a Jira project's next release
-        (fixVersion), enriched with Teamwork Graph context about risk owners
-        and goals. Use for "are we ready to ship", "what is blocking the
-        release", "how is release X looking" or "release readiness of <project>".
+        Release confidence score, grade, factors and top risks for a Jira project release, with Teamwork Graph owner and goal context. Use for are-we-ready-to-ship questions.
       inputs:
         projectKey:
           title: Project key
@@ -66,12 +62,7 @@ modules:
       function: issueRiskAction
       actionVerb: GET
       description: |
-        Scores one Jira work item's risk (0-100) and explains why: open
-        blockers, priority, ownership, staleness and due dates, plus
-        Teamwork Graph context — who is active around the item and which
-        goals it feeds. Use for "how risky is X", "who is involved in X" or
-        "who should I ask about X". Leave issueKey empty to use the work item
-        open on screen.
+        Risk score and explanation for one Jira work item: blockers, priority, ownership, staleness, due dates, plus Teamwork Graph people and goal context.
       inputs:
         issueKey:
           title: Work item key
@@ -83,12 +74,7 @@ modules:
       function: createFollowUpAction
       actionVerb: CREATE
       description: |
-        Creates a new Task in the same project as a given work item and links
-        it to that item with a "relates" link. Use when the user asks to
-        create, raise or file a follow-up, action item or task about a
-        specific work item — for example to chase a blocker or assign the
-        fix for a risk ShipSignal surfaced. Always confirm the created key
-        back to the user.
+        Creates a Task in the same project as a work item and links it as relates. Use when asked to create a follow-up about a specific work item. Confirm the created key.
       inputs:
         issueKey:
           title: Source work item key
@@ -140,4 +126,4 @@ app:
   # Replace with the app ID issued when the app is registered in the
   # Atlassian developer console (see README.md, step 2). The placeholder
   # keeps `forge lint` able to validate the manifest structure pre-account.
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/49b54f74-c5e5-4127-bb69-b8222c27476b

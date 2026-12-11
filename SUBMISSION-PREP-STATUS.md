@@ -74,3 +74,17 @@ Video: single demo video per `VIDEO-SCRIPT.md` (4:30 target, hard cap 5:00, YouT
 8. Create Devpost account → open **https://codegeist2026.devpost.com** → join/register for Codegeist 2026 → start submission → paste all fields per §C → select **Category: Apps for Software Teams** and **bonuses: Teamwork Graph integration + Best Agents** → add installation link, video link, screenshots → **submit** (aim well before Wed 23 Dec 2026, 03:00 WIB; first-300 swag cutoff rewards early submission).
 9. Optional stretch only if time remains: clone app as a second unlicensed copy → submit that copy for a Marketplace listing → add Marketplace bonus + listing/review-ticket link.
 10. After submission: keep the Devpost confirmation + submission URL on record. (If it ever wins: prizes need a W-8BEN for non-US entrants — no action now.)
+
+## Update 12 Des 2026 01:0x WIB (gas tanpa campur tangan user)
+- Repo publik ter-push: https://github.com/sdwous/shipsignal
+- Unit test re-run: lulus (fail 0).
+- Video demo HD dibuat dari mock UI data demo (app belum deploy): shipsignal-demo-hd.mp4 — upload YouTube publik menunggu sesi browser.
+- Forge CLI install dari VM sangat lambat (egress); deploy tetap butuh akun Atlassian + API token.
+- BLOCKER TERSISA (browser awan, gratis, tanpa KYC/vermuk): 1) buat akun Atlassian asuukowe14@gmail.com + Cloud dev site trial Standard/Premium org admin; 2) API token → forge login; 3) register app di dev console → app ID ke manifest; 4) forge deploy+install, approve 9 scope; 5) seed data SHIP/1.4; 6) installation link; 7) upload video YouTube publik; 8) Devpost join+submit SUBMISSION.md kategori Apps for Software Teams, bonus TWG + Best Agents.
+- Deadline 23 Des 2026 03:00 WIB.
+
+## Update 12 Des 2026 ~03:40 WIB (deploy selesai)
+- App ter-register di Developer Space sdwous-dev, app ID 49b54f74-c5e5-4127-bb69-b8222c27476b (manifest terupdate, deskripsi action dipendekkan <255 char agar lint lulus).
+- forge lint: No issues found. forge deploy -e production: Deployed. forge install Jira sdwous-dev.atlassian.net production: complete, 9 scopes approved, installation c34f2c86-62e8-46c5-b661-c13f2ef530f4 v2 Up-to-date.
+- Seed demo: project SHIP, version 1.4 (release 15 Des 2026), SHIP-1..9 Low Done, SHIP-10 Payment gateway cutover Highest unassigned overdue, SHIP-11/12 High blockers (Blocks link ke SHIP-10).
+- Sisa browser parent: 1) installation link di https://developer.atlassian.com/console/myapps/49b54f74-c5e5-4127-bb69-b8222c27476b/manage/distribution (Distribution > Sharing, Jira) -> isi [INSTALLATION LINK] SUBMISSION.md; 2) upload shipsignal-demo-hd.mp4 YouTube publik -> isi [YOUTUBE LINK]; 3) Devpost join+submit. Smoke test surface/Rovo visual juga via browser.
