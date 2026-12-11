@@ -1,0 +1,143 @@
+modules:
+  jira:issuePanel:
+    - key: shipsignal-issue-panel
+      resource: issue-panel-resource
+      resolver:
+        function: backend
+      render: native
+      title: ShipSignal
+      icon: https://developer.atlassian.com/platform/forge/images/issue-panel-icon.svg
+      viewportSize: medium
+  jira:projectPage:
+    - key: shipsignal-project-page
+      resource: project-page-resource
+      resolver:
+        function: backend
+      render: native
+      title: ShipSignal — Release Confidence
+      icon: https://developer.atlassian.com/platform/forge/images/issue-panel-icon.svg
+  jira:dashboardGadget:
+    - key: shipsignal-gadget
+      resource: gadget-resource
+      resolver:
+        function: backend
+      render: native
+      title: ShipSignal — Release Confidence
+      description: Release confidence score, grade and top risks for a Jira project, computed live from Jira + Teamwork Graph context.
+      icon: https://developer.atlassian.com/platform/forge/images/issue-panel-icon.svg
+      thumbnail: https://developer.atlassian.com/platform/forge/images/issue-panel-icon.svg
+  rovo:agent:
+    - key: shipsignal-agent
+      name: ShipSignal Advisor
+      description: Answers "are we ready to ship?" for a Jira project — release confidence score, the risks behind it, who owns them, and which goals they threaten. Can create follow-up work items on request.
+      prompt: resource:agent-prompt;prompt.md
+      conversationStarters:
+        - Are we ready to ship the next release?
+        - What is blocking this release?
+        - How risky is the work item on my screen?
+      actions:
+        - release-readiness
+        - issue-risk
+        - create-follow-up
+  action:
+    - key: release-readiness
+      name: Release readiness
+      function: releaseReadinessAction
+      actionVerb: GET
+      description: |
+        Computes the ShipSignal release confidence score (0-100), grade, factor
+        breakdown, counts and top risks for a Jira project's next release
+        (fixVersion), enriched with Teamwork Graph context about risk owners
+        and goals. Use for "are we ready to ship", "what is blocking the
+        release", "how is release X looking" or "release readiness of <project>".
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example SHIP.
+        version:
+          title: Version name
+          type: string
+          required: false
+          description: The fixVersion name to score. Leave empty to score the next unreleased version.
+    - key: issue-risk
+      name: Work item risk
+      function: issueRiskAction
+      actionVerb: GET
+      description: |
+        Scores one Jira work item's risk (0-100) and explains why: open
+        blockers, priority, ownership, staleness and due dates, plus
+        Teamwork Graph context — who is active around the item and which
+        goals it feeds. Use for "how risky is X", "who is involved in X" or
+        "who should I ask about X". Leave issueKey empty to use the work item
+        open on screen.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: The Jira work item key, for example SHIP-123. Leave empty to use the work item open on screen.
+    - key: create-follow-up
+      name: Create follow-up work item
+      function: createFollowUpAction
+      actionVerb: CREATE
+      description: |
+        Creates a new Task in the same project as a given work item and links
+        it to that item with a "relates" link. Use when the user asks to
+        create, raise or file a follow-up, action item or task about a
+        specific work item — for example to chase a blocker or assign the
+        fix for a risk ShipSignal surfaced. Always confirm the created key
+        back to the user.
+      inputs:
+        issueKey:
+          title: Source work item key
+          type: string
+          required: true
+          description: The work item the follow-up belongs to, for example SHIP-123.
+        summary:
+          title: Summary
+          type: string
+          required: true
+          description: A one-line summary for the new work item.
+        description:
+          title: Description
+          type: string
+          required: false
+          description: Optional details for the new work item.
+  function:
+    - key: backend
+      handler: index.handler
+    - key: releaseReadinessAction
+      handler: index.releaseReadiness
+    - key: issueRiskAction
+      handler: index.issueRisk
+    - key: createFollowUpAction
+      handler: index.createFollowUp
+resources:
+  - key: issue-panel-resource
+    path: src/frontend/issue-panel.jsx
+  - key: project-page-resource
+    path: src/frontend/project-page.jsx
+  - key: gadget-resource
+    path: src/frontend/dashboard-gadget.jsx
+  - key: agent-prompt
+    path: prompts
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:graph:issue:jira
+    - read:graph:issue-status:jira
+    - read:graph:issue-comment:jira
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
+    - read:graph:goal:atlassian
+app:
+  runtime:
+    name: nodejs22.x
+  # Replace with the app ID issued when the app is registered in the
+  # Atlassian developer console (see README.md, step 2). The placeholder
+  # keeps `forge lint` able to validate the manifest structure pre-account.
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
