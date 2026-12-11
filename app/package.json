@@ -1,1 +1,21 @@
-{"dependencies":{"@forge/api":"^8.4.0","@forge/bridge":"^5.3.0","@forge/react":"^11.2.0","@forge/resolver":"^1.7.0","react":"^18.3.1"},"description":"ShipSignal — Release Confidence for Jira. A Forge app that scores release readiness from Jira data + Teamwork Graph context, with a Rovo agent that briefs and acts.","devDependencies":{"@forge/cli":"^15.0.0"},"license":"MIT","name":"shipsignal","private":true,"scripts":{"lint":"forge lint","test":"node --test test/engine.test.mjs"},"type":"module","version":"1.0.0"}
+{
+  "dependencies": {
+    "@forge/api": "^8.4.0",
+    "@forge/bridge": "^5.3.0",
+    "@forge/react": "^11.2.0",
+    "@forge/resolver": "^1.7.0",
+    "react": "^18.3.1"
+  },
+  "description": "ShipSignal \u2014 Release Confidence for Jira. A Forge app that scores release readiness from Jira data + Teamwork Graph context, with a Rovo agent that briefs and acts.",
+  "devDependencies": {
+    "@forge/cli": "^15.0.0"
+  },
+  "license": "MIT",
+  "name": "shipsignal",
+  "private": true,
+  "scripts": {
+    "lint": "forge lint",
+    "test": "node --test test/engine.test.mjs"
+  },
+  "version": "1.0.0"
+}

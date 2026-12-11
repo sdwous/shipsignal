@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { releaseReport, issueRisk, gradeFor } from '../src/lib/engine.js';
+import engine from '../src/lib/engine.js';
+const { releaseReport, issueRisk, gradeFor } = engine;
 
 const NOW = Date.parse('2026-12-10T12:00:00Z');
 const daysAgo = (n) => new Date(NOW - n * 24 * 60 * 60 * 1000).toISOString();

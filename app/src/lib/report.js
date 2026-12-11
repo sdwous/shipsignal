@@ -5,8 +5,8 @@
 // stake). It is strictly best-effort — any graph failure lands in `notes`
 // and the Jira-based report is returned complete without it.
 
-import { releaseReport, issueRisk } from './engine.js';
-import {
+const { releaseReport, issueRisk } = require('./engine.js');
+const {
   assertProjectKey,
   listVersions,
   pickVersion,
@@ -14,8 +14,8 @@ import {
   getIssue,
   normalizeIssue,
   projectKeyOf,
-} from './jira.js';
-import { twgConnection, Q, userAri, workItemAri } from './twg.js';
+} = require('./jira.js');
+const { twgConnection, Q, userAri, workItemAri } = require('./twg.js');
 
 const OPEN_STATUS = /^(done|closed|resolved|complete)/i;
 
@@ -56,7 +56,7 @@ async function enrichGoals(risk, issue, cloudId, notes) {
   }
 }
 
-export async function buildReleaseReport({ projectKey, versionName }, context = {}) {
+async function buildReleaseReport({ projectKey, versionName }, context = {}) {
   const key = assertProjectKey(projectKey);
   const versions = await listVersions(key);
   const version = pickVersion(versions, versionName);
@@ -94,7 +94,7 @@ export async function buildReleaseReport({ projectKey, versionName }, context = 
   return { projectKey: key, scope, report, notes };
 }
 
-export async function buildIssueReport({ issueKey }, context = {}) {
+async function buildIssueReport({ issueKey }, context = {}) {
   const raw = await getIssue(issueKey);
   if (!raw) return { error: `${issueKey} does not exist or is not visible to you.` };
   const issue = normalizeIssue(raw);
@@ -150,3 +150,5 @@ export async function buildIssueReport({ issueKey }, context = {}) {
 
   return result;
 }
+
+module.exports = { buildReleaseReport, buildIssueReport };

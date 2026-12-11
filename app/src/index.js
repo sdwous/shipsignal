@@ -2,9 +2,9 @@
 // the three Rovo agent actions. All scoring comes from lib/engine.js; all
 // data access goes through lib/jira.js (REST) and lib/twg.js (graph).
 
-import Resolver from '@forge/resolver';
-import { buildReleaseReport, buildIssueReport } from './lib/report.js';
-import { listProjects, listVersions, createFollowUpIssue, projectKeyOf } from './lib/jira.js';
+const Resolver = require('@forge/resolver').default;
+const { buildReleaseReport, buildIssueReport } = require('./lib/report.js');
+const { listProjects, listVersions, createFollowUpIssue, projectKeyOf } = require('./lib/jira.js');
 
 const resolver = new Resolver();
 
@@ -35,7 +35,7 @@ resolver.define('createFollowUp', async ({ payload }) => {
   return { created };
 });
 
-export const handler = resolver.getDefinitions();
+const handler = resolver.getDefinitions();
 
 // ---------------------------------------------------------------------------
 // Rovo agent actions. Payloads carry the action inputs at the top level and
@@ -43,7 +43,7 @@ export const handler = resolver.getDefinitions();
 // chat happens on an issue — context.jira.issueKey).
 // ---------------------------------------------------------------------------
 
-export async function releaseReadiness(payload) {
+async function releaseReadiness(payload) {
   const projectKey = String(payload?.projectKey || '').trim();
   if (!projectKey) {
     return { error: 'Tell me a Jira project key (for example SHIP) and I will score its next release.' };
@@ -87,7 +87,7 @@ export async function releaseReadiness(payload) {
   }
 }
 
-export async function issueRisk(payload) {
+async function issueRisk(payload) {
   const issueKey = String(payload?.issueKey || payload?.context?.jira?.issueKey || '').trim();
   if (!issueKey) return { error: 'Which work item? Give me a key such as SHIP-123.' };
   try {
@@ -97,7 +97,7 @@ export async function issueRisk(payload) {
   }
 }
 
-export async function createFollowUp(payload) {
+async function createFollowUp(payload) {
   const issueKey = String(payload?.issueKey || payload?.context?.jira?.issueKey || '').trim();
   const summary = String(payload?.summary || '').trim();
   if (!issueKey) return { error: 'I need the work item the follow-up belongs to (a key such as SHIP-123).' };
@@ -114,3 +114,5 @@ export async function createFollowUp(payload) {
     return { error: `Could not create the follow-up: ${err.message}` };
   }
 }
+
+module.exports = { handler, releaseReadiness, issueRisk, createFollowUp };

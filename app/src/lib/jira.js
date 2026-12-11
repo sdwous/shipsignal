@@ -2,9 +2,11 @@
 // All reads are permission-filtered by Jira itself: the app only ever sees
 // what the person using it can already see.
 
-import api, { route } from '@forge/api';
+const apiModule = require('@forge/api');
+const api = apiModule.default;
+const { route } = apiModule;
 
-export const ISSUE_FIELDS = [
+const ISSUE_FIELDS = [
   'summary',
   'status',
   'priority',
@@ -19,7 +21,7 @@ export const ISSUE_FIELDS = [
 ].join(',');
 
 const PROJECT_KEY_RE = /^[A-Za-z][A-Za-z0-9_]*$/;
-export function assertProjectKey(projectKey) {
+function assertProjectKey(projectKey) {
   const key = String(projectKey || '').trim().toUpperCase();
   if (!PROJECT_KEY_RE.test(key)) throw new Error(`Invalid project key: ${projectKey}`);
   return key;
@@ -34,13 +36,13 @@ async function jiraJson(res, what) {
 
 // --- Projects & versions ----------------------------------------------------
 
-export async function listProjects() {
+async function listProjects() {
   const res = await api.asUser().requestJira(route`/rest/api/3/project/search?maxResults=50&orderBy=name`);
   const body = await jiraJson(res, 'Project search');
   return (body.values || []).map((p) => ({ key: p.key, name: p.name }));
 }
 
-export async function listVersions(projectKey) {
+async function listVersions(projectKey) {
   const key = assertProjectKey(projectKey);
   const res = await api.asUser().requestJira(route`/rest/api/3/project/${key}/versions`);
   const versions = await jiraJson(res, 'Version list');
@@ -58,7 +60,7 @@ export async function listVersions(projectKey) {
 // Picks the version a release manager most likely means: an explicit match,
 // else the earliest unreleased version with a release date, else the first
 // unreleased version, else the most recently released one.
-export function pickVersion(versions, requested) {
+function pickVersion(versions, requested) {
   if (!versions.length) return null;
   if (requested) {
     const want = String(requested).trim().toLowerCase();
@@ -76,7 +78,7 @@ export function pickVersion(versions, requested) {
 
 // --- Issue search (current /search/jql endpoint, token pagination) ---------
 
-export async function searchIssues(jql, maxResults = 200) {
+async function searchIssues(jql, maxResults = 200) {
   const issues = [];
   let nextPageToken;
   while (issues.length < maxResults) {
@@ -95,7 +97,7 @@ export async function searchIssues(jql, maxResults = 200) {
   return issues;
 }
 
-export async function getIssue(issueKey) {
+async function getIssue(issueKey) {
   const key = encodeURIComponent(String(issueKey).trim().toUpperCase());
   const res = await api
     .asUser()
@@ -106,7 +108,7 @@ export async function getIssue(issueKey) {
 
 // --- Normalization into the engine's shape ----------------------------------
 
-export function normalizeIssue(raw) {
+function normalizeIssue(raw) {
   const f = raw.fields || {};
   const blockedBy = [];
   const blocks = [];
@@ -141,7 +143,7 @@ export function normalizeIssue(raw) {
   };
 }
 
-export function projectKeyOf(issueKey) {
+function projectKeyOf(issueKey) {
   const m = String(issueKey || '').trim().toUpperCase().match(/^([A-Z][A-Z0-9_]*)-\d+$/);
   return m ? m[1] : null;
 }
@@ -160,7 +162,7 @@ function textToAdf(text) {
   return { type: 'doc', version: 1, content: paragraphs.length ? paragraphs : [{ type: 'paragraph', content: [] }] };
 }
 
-export async function createFollowUpIssue({ projectKey, summary, description, linkToKey }) {
+async function createFollowUpIssue({ projectKey, summary, description, linkToKey }) {
   const key = assertProjectKey(projectKey);
   const res = await api.asUser().requestJira(route`/rest/api/3/issue`, {
     method: 'POST',
@@ -190,3 +192,5 @@ export async function createFollowUpIssue({ projectKey, summary, description, li
   }
   return { key: created.key, id: created.id };
 }
+
+module.exports = { ISSUE_FIELDS, assertProjectKey, listProjects, listVersions, pickVersion, searchIssues, getIssue, normalizeIssue, projectKeyOf, createFollowUpIssue };

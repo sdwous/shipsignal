@@ -18,10 +18,10 @@
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export const PRIORITY_WEIGHT = { Highest: 4, High: 3, Medium: 2, Low: 1, Lowest: 0.5 };
+const PRIORITY_WEIGHT = { Highest: 4, High: 3, Medium: 2, Low: 1, Lowest: 0.5 };
 const DEFAULT_PRIORITY_WEIGHT = 2;
 
-export const FACTOR_WEIGHTS = {
+const FACTOR_WEIGHTS = {
   completion: 0.3,
   blockers: 0.25,
   ownership: 0.15,
@@ -33,13 +33,13 @@ const clamp = (n, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, Math.round(n)))
 const isDone = (issue) => issue.statusCategory === 'done';
 const priorityWeight = (p) => PRIORITY_WEIGHT[p] ?? DEFAULT_PRIORITY_WEIGHT;
 
-export function daysSince(iso, now) {
+function daysSince(iso, now) {
   const t = Date.parse(iso);
   if (Number.isNaN(t)) return 0;
   return Math.max(0, (now - t) / DAY_MS);
 }
 
-export function daysUntil(dateStr, now) {
+function daysUntil(dateStr, now) {
   if (!dateStr) return null;
   const t = Date.parse(`${dateStr}T23:59:59Z`);
   if (Number.isNaN(t)) return null;
@@ -61,7 +61,7 @@ function openBlocksCount(issue, byKey) {
 // ---------------------------------------------------------------------------
 // Per-issue risk: 0 (safe) .. 100 (critical). Done issues score 0.
 // ---------------------------------------------------------------------------
-export function issueRisk(issue, now = Date.now(), byKey = null) {
+function issueRisk(issue, now = Date.now(), byKey = null) {
   if (isDone(issue)) return { score: 0, flags: [] };
 
   let score = 0;
@@ -112,7 +112,7 @@ export function issueRisk(issue, now = Date.now(), byKey = null) {
 // ---------------------------------------------------------------------------
 // Release report: factor scores, overall score, grade, risk register.
 // ---------------------------------------------------------------------------
-export function gradeFor(score) {
+function gradeFor(score) {
   if (score === null || score === undefined) return 'NO DATA';
   if (score >= 85) return 'READY TO SHIP';
   if (score >= 65) return 'SHIP WITH CAUTION';
@@ -120,7 +120,7 @@ export function gradeFor(score) {
   return 'HOLD';
 }
 
-export function releaseReport(issues, { now = Date.now(), releaseDate = null, released = false } = {}) {
+function releaseReport(issues, { now = Date.now(), releaseDate = null, released = false } = {}) {
   const byKey = new Map(issues.map((i) => [i.key, i]));
   const open = issues.filter((i) => !isDone(i));
   const done = issues.filter(isDone);
@@ -265,7 +265,7 @@ export function releaseReport(issues, { now = Date.now(), releaseDate = null, re
   };
 }
 
-export function ownerLoadOf(openIssues) {
+function ownerLoadOf(openIssues) {
   const map = new Map();
   for (const issue of openIssues) {
     const name = issue.assigneeName || 'Unassigned';
@@ -277,3 +277,5 @@ export function ownerLoadOf(openIssues) {
   }
   return [...map.values()].sort((a, b) => b.openCount - a.openCount);
 }
+
+module.exports = { PRIORITY_WEIGHT, FACTOR_WEIGHTS, daysSince, daysUntil, issueRisk, gradeFor, releaseReport, ownerLoadOf };

@@ -17,20 +17,20 @@
 //   return an empty page. "Empty + errors" means "could not read", never
 //   "nothing there" — so transient failures retry with backoff.
 
-import api from '@forge/api';
+const api = require('@forge/api').default;
 
 const OP_PREFIX = 'shipsignal_';
-export const PAGE_SIZE = 25;
+const PAGE_SIZE = 25;
 
 const TRANSIENT = /RATE_LIMIT|THROTTL|429|502|503|504|temporar/i;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export const userAri = (accountId) => `ari:cloud:identity::user/${accountId}`;
-export const workItemAri = (cloudId, issueId) => `ari:cloud:jira:${cloudId}:issue/${issueId}`;
+const userAri = (accountId) => `ari:cloud:identity::user/${accountId}`;
+const workItemAri = (cloudId, issueId) => `ari:cloud:jira:${cloudId}:issue/${issueId}`;
 
 // One GraphQL call as the current user, retried on transient errors.
 // Resolves { ok, data, error } and never throws.
-export async function twgQuery(opName, queryTemplate, variables = {}) {
+async function twgQuery(opName, queryTemplate, variables = {}) {
   const operationName = `${OP_PREFIX}${opName}`;
   const query = queryTemplate.replace('query OP', `query ${operationName}`);
 
@@ -64,7 +64,7 @@ export async function twgQuery(opName, queryTemplate, variables = {}) {
 // Reads a curated connection page by page (25 rows at a time).
 // Resolves { ok, nodes, complete, error }; complete=false means the read
 // stopped early or a page failed — callers must not present it as exhaustive.
-export async function twgConnection(opName, queryTemplate, variables, rootField, maxPages = 4) {
+async function twgConnection(opName, queryTemplate, variables, rootField, maxPages = 4) {
   const nodes = [];
   let after = null;
   for (let page = 0; page < maxPages; page += 1) {
@@ -85,7 +85,7 @@ export async function twgConnection(opName, queryTemplate, variables, rootField,
 
 // Curated queries used by ShipSignal. Each root field is a typed, Atlassian-
 // defined query; the fields requested are the ones the reports render.
-export const Q = {
+const Q = {
   // Teams a user belongs to.
   userTeams: `query OP($userId: ID!, $first: Int, $after: String) {
     atlassianUserInTeams(userId: $userId, first: $first, after: $after) {
@@ -118,3 +118,5 @@ export const Q = {
     }
   }`,
 };
+
+module.exports = { PAGE_SIZE, userAri, workItemAri, twgQuery, twgConnection, Q };
